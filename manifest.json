@@ -1,0 +1,28 @@
+{
+    "package_name": "Dual Window Sync",
+    "id": "com.denisb3142.dual-window-sync",
+    "title": "Dual Window Sync",
+    "version": "1.0.0",
+    "manufacturer": "Denis",
+    "description": "The same track selection in LUNA's main window and its alternate windows, for two screens. Select a track in either window and the other follows, Mixer or Timeline, and scrolls to it. A button-sized window to leave beside the transport bar: click it to turn the sync on or off. Adds nothing to the undo history. Requires LUNA 3.1.3 or later.",
+    "categories": [
+        "Workflow"
+    ],
+    "sdk_version": "3.1.3",
+    "min_luna_version": "3.1.3",
+    "html": "index.html",
+    "target": "window",
+    "floating": true,
+    "show_with_session": false,
+    "unload_on_close": true,
+    "run_hidden": true,
+    "width": 80,
+    "height": 58,
+    "min_width": 80,
+    "min_height": 58,
+    "max_width": 80,
+    "max_height": 58,
+    "homepage": "https://github.com/denisb3142/dual-window-sync",
+    "screenshot": "screenshot.png",
+    "icon": "icon.png"
+}

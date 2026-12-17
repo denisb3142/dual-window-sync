@@ -1,0 +1,21 @@
+{
+  "name": "dual-window-sync",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Dual Window Sync, a LUNA Add On: one track selection for the main and alternate windows, built with @uaudio/luna-builder-sdk",
+  "license": "MIT",
+  "homepage": "https://github.com/denisb3142/dual-window-sync",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/denisb3142/dual-window-sync.git"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vite": "8.4.2",
+    "vitest": "5.0.3"
+  }
+}
