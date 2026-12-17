@@ -8,6 +8,26 @@ const HALFWAY_MS = 100;
 const REFUSED_MS = 300;
 const same = (a, b) => JSON.stringify(a ?? []) === JSON.stringify(b ?? []);
 
+const RETRY_MS = 500;
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Waits for `session` to be read, for as long as `wanted()`. LUNA can be too busy to answer in
+ * time while it loads a large session, as when it starts with this Add On open: try again.
+ * Resolves to whether it is ready and still wanted.
+ */
+async function sessionReady(session, wanted) {
+  while (wanted()) {
+    try {
+      await session.ready();
+      return wanted();
+    } catch {
+      await pause(RETRY_MS);
+    }
+  }
+  return false;
+}
+
 /** Ids of LUNA's open alternate windows: `alt_0`, `alt_1`... */
 function openAlternates(luna) {
   return luna.gui.windows.items.map((w) => w.path.slice(w.path.lastIndexOf('/') + 1)).filter((id) => /^alt_\d+$/.test(id));
@@ -93,8 +113,12 @@ function shareSelection(luna, session) {
 
   const join = async (id) => {
     // LUNA creates a window's context the first time that window opens.
-    if (!contextOf(id)) await session.contexts.reload().catch(() => {});
-    if (stopped || !contextOf(id) || !openAlternates(luna).includes(id)) return;
+    const gone = () => stopped || followed.has(id) || !openAlternates(luna).includes(id);
+    while (!gone() && !contextOf(id)) {
+      await session.contexts.reload().catch(() => {});
+      if (!contextOf(id)) await pause(RETRY_MS);   // the window can come before its context
+    }
+    if (gone()) return;
     for (const name of SHARED_SELECTION) copy('main', id, name);
     follow(id);
   };
@@ -141,4 +165,4 @@ function status(luna, session, enabled) {
   return { active: true, text: `Main and ${count === 1 ? 'alternate' : `${count} alternate`} windows in sync. Click to turn it off.` };
 }
 
-globalThis.AddOnLogic = { openAlternates, shareSelection, loadEnabled, saveEnabled, status };
+globalThis.AddOnLogic = { openAlternates, sessionReady, shareSelection, loadEnabled, saveEnabled, status };

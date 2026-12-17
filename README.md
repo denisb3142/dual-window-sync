@@ -50,10 +50,14 @@ Window Sync and click Install.
 latest release. You can also download that file from the
 [releases](https://github.com/denisb3142/dual-window-sync/releases) page and open it with LUNA.
 
-Then:
+## How to use it
 
-1. Open an alternate window with `Window > New Alternate Window`.
-2. Open `Add Ons > Windows > Dual Window Sync` and place it beside the transport bar.
+1. Open an alternate window with `Window > New Alternate Window`, and move it to your second
+   screen.
+2. Open `Add Ons > Windows > Dual Window Sync`. Drag the small window by its title bar to a free
+   spot, such as the right of the transport bar. It comes back to that place.
+3. Click the icon to turn the sync on or off. When the light is lit, select a track in either
+   window: the other follows.
 
 ## Development
 
@@ -134,10 +138,15 @@ LUNA, trouvez Dual Window Sync et cliquez sur Install.
 dernière release. Vous pouvez aussi télécharger ce fichier depuis la page des
 [releases](https://github.com/denisb3142/dual-window-sync/releases) et l'ouvrir avec LUNA.
 
-Ensuite :
+## Comment l'utiliser
 
-1. Ouvrez une fenêtre alternative avec `Window > New Alternate Window`.
-2. Ouvrez `Add Ons > Windows > Dual Window Sync` et placez-le à côté de la barre de transport.
+1. Ouvrez une fenêtre alternative avec `Window > New Alternate Window`, et placez-la sur votre
+   deuxième écran.
+2. Ouvrez `Add Ons > Windows > Dual Window Sync`. Faites glisser la petite fenêtre par sa barre
+   de titre vers un endroit libre, par exemple à droite de la barre de transport. Elle revient
+   à cette place.
+3. Cliquez sur l'icône pour activer ou couper la synchro. Quand le voyant est allumé,
+   sélectionnez une piste dans l'une des fenêtres : l'autre suit.
 
 ## Développement
 

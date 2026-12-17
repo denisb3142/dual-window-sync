@@ -199,7 +199,54 @@ it('leaves room for the button under the title bar', () => {
   // LUNA 3.1.3 counts the window's title bar (28 px on macOS) in max_height, so a limit of 30
   // left a 2 px page. With `fixed_size` it makes the window 128 x 128 at least.
   const m = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+  // macOS draws a cut piece of the title beside the three buttons from 80 px wide, and at 68 or
+  // less; none from 70 to 76.
   expect(m.fixed_size).toBeUndefined();
-  expect([m.width, m.min_width, m.max_width]).toEqual([80, 80, 80]);
+  expect([m.width, m.min_width, m.max_width]).toEqual([74, 74, 74]);
   expect([m.height, m.min_height, m.max_height]).toEqual([58, 58, 58]);
+});
+
+describe('the page, opened with LUNA before any session', () => {
+  const until = async (ok, ms = 6000) => { for (const t0 = Date.now(); Date.now() - t0 < ms;) { if (ok()) return true; await new Promise((r) => setTimeout(r, 20)); } return false; };
+
+  async function openPage(engine, { busyMs }) {
+    const classes = new Set();
+    const button = { title: '', classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }, setAttribute() {}, addEventListener: (type, fn) => { button[type] = fn; } };
+    let luna;
+    const connect = async () => {
+      luna = await Luna.connect({ port_: engine.port() });
+      // LUNA does not answer in time while it loads a large session: every read fails until then.
+      const current = luna.sessions.current.bind(luna.sessions);
+      luna.sessions.current = () => {
+        const s = current();
+        if (s && !s.slow) { s.slow = true; const ready = s.ready.bind(s), free = Date.now() + busyMs; s.ready = () => (Date.now() < free ? Promise.reject(new Error('timeout')) : ready()); }
+        return s;
+      };
+      return luna;
+    };
+    const code = readFileSync(new URL('../main.js', import.meta.url), 'utf8');
+    new Function('document', 'Luna', 'AddOnLogic', code)({ getElementById: () => button }, { connect, bindShortcuts() {}, NotRunning: Luna.NotRunning }, logic);
+    expect(await until(() => classes.has('enabled'))).toBe(true);
+    return { button, lit: () => classes.has('active') };
+  }
+
+  it.each([0, 1200])('lights up once the session is loaded, LUNA busy for %i ms', async (busyMs) => {
+    const engine = new Luna.MockEngine();
+    engine.addNode('/gui/windows/main', { properties: { page: 'timeline' } });
+    await engine.settled();
+    const { button, lit } = await openPage(engine, { busyMs });
+    expect(button.title).toMatch(/waiting for a session/);
+    engine.addSession('s1', { name: 'Test' });
+    engine.addTrack('s1', 't1', { name: 'Bass' });
+    engine.setValue('/sessions', 'focused_session', 's1');
+    await new Promise((r) => setTimeout(r, 100));
+    engine.addNode('/gui/windows/alt_0', { properties: { page: 'mixer' } });   // the window first,
+    await new Promise((r) => setTimeout(r, 400));
+    engine.addNode('/sessions/s1/contexts/alt_0', { properties: { context_type: 'alt_0', selection_tracks: [], last_selected_track: '' } });   // its context later
+    expect(await until(lit), button.title).toBe(true);
+    const picked = () => JSON.stringify(engine.value('/sessions/s1/contexts/alt_0', 'selection_tracks')) === '["t1"]';
+    engine.setValue('/sessions/s1/contexts/main', 'last_selected_track', 't1');
+    engine.setValue('/sessions/s1/contexts/main', 'selection_tracks', ['t1']);
+    expect(await until(picked, 3000), 'copied').toBe(true);
+  }, 15000);
 });

@@ -30,8 +30,7 @@ async function bindSession() {
   session = null;
   const next = luna.sessions.current();
   if (next) {
-    await next.ready();
-    if (turn !== binding) return;   // the session changed again meanwhile
+    if (!(await L.sessionReady(next, () => turn === binding))) return;   // it changed again meanwhile
     session = next;
   }
   share();
